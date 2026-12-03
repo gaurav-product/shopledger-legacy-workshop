@@ -59,7 +59,10 @@ router.post('/pricing/preview', function (req, res) {
 });
 
 router.get('/admin/export', function (req, res) {
-  if (req.query.key != config.adminKey) return res.sendStatus(403);
+  if (!config.adminKey) {
+    return res.status(503).json({ error: 'Admin export is not configured' });
+  }
+  if (req.get('x-admin-key') !== config.adminKey) return res.sendStatus(403);
   res.json(store.read());
 });
 
